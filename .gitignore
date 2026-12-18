@@ -1,0 +1,22 @@
+# Environnement virtuel
+.venv/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+
+# Rapports générés
+reports/*.json
+
+# Fichiers de logs
+*.log
+!logs/auth.log
+
+# Éditeurs
+.vscode/
+.idea/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
