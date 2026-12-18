@@ -1,32 +1,27 @@
 # Security Log Analyzer
 
-A Python-based security log analysis tool designed to parse Linux SSH authentication logs, analyze authentication events, identify suspicious IP addresses, and detect potential brute-force attacks.
+Un outil Python permettant d'analyser des journaux d'authentification Linux afin de repérer des activités inhabituelles et de détecter certaines tentatives d'intrusion.
 
-## Project Overview
+## Présentation
 
-Security Log Analyzer automates the analysis of SSH authentication logs (`auth.log`) to help identify suspicious authentication activity.
+Ce projet consiste à développer un outil capable de lire et d'analyser des fichiers de logs d'authentification SSH.
 
-The tool processes raw log entries, extracts relevant information, classifies events, performs statistical analysis, and generates structured JSON security reports.
+L'objectif est de transformer des lignes de logs brutes en données exploitables : identifier les connexions réussies ou échouées, suivre les tentatives de connexion par adresse IP et repérer les comportements pouvant correspondre à une attaque par force brute.
 
-## Features
+Le projet m'a permis de travailler sur la lecture de fichiers, le traitement de données, l'analyse d'événements et la mise en place de premières règles de détection avec Python.
 
-- **Log Parsing:** Extracts timestamps, hostnames, services, PIDs, usernames, IP addresses, and ports.
-- **Event Classification:** Identifies successful logins, failed attempts, invalid users, and closed connections.
-- **Event Statistics:** Calculates authentication statistics and failure rates.
-- **IP Analysis:** Identifies unique IP addresses and counts failed authentication attempts.
-- **Risk Classification:** Assigns risk levels based on failed login attempts.
-- **Brute-Force Detection:** Detects repeated failed authentication attempts within a 60-second window.
-- **JSON Reporting:** Generates timestamped JSON reports containing analysis results and detection alerts.
+## Fonctionnalités
 
-## Technologies
+- Lecture de fichiers de logs d'authentification.
+- Extraction des informations importantes : date, heure, service, utilisateur, adresse IP et événement.
+- Classification des événements : connexion réussie, échec d'authentification, utilisateur inexistant, etc.
+- Statistiques sur les événements analysés.
+- Comptabilisation des tentatives échouées par adresse IP.
+- Classification des adresses IP selon le nombre d'échecs.
+- Détection de tentatives de force brute à partir d'une série d'échecs rapprochés.
+- Génération d'un rapport au format JSON.
 
-- Python 3
-- JSON
-- pathlib
-- datetime
-- Linux SSH authentication logs
-
-## Project Structure
+## Organisation du projet
 
 ```text
 security-log-analyzer/
@@ -47,80 +42,55 @@ security-log-analyzer/
 └── .gitignore
 ```
 
-## Installation
+Chaque module possède un rôle précis : lecture des fichiers, extraction des informations, analyse des événements, détection et génération des rapports.
 
-Clone the repository:
+## Prérequis
 
-```bash
-git clone <repository-url>
-cd security-log-analyzer
-```
+- Python 3
+- Un fichier de logs d'authentification SSH au format attendu par le parseur.
 
-Run the application:
+Aucune bibliothèque externe n'est nécessaire pour cette première version.
+
+## Lancement
+
+Depuis le dossier du projet :
 
 ```bash
 python main.py
 ```
 
-## Example Output
+Les résultats de l'analyse sont enregistrés automatiquement dans le dossier `reports/`, au format JSON.
 
-The application generates a timestamped JSON report inside the `reports/` directory.
+## Règles de détection
 
-Example:
+Le projet utilise actuellement deux mécanismes simples :
 
-```json
-{
-  "event_statistics": {
-    "total_events": 3,
-    "failed_logins": 2,
-    "successful_logins": 1,
-    "failed_logins_rate": 66.67,
-    "ips_with_failed_attempts": ["192.168.1.50"]
-  },
-  "detection_results": {
-    "failed_attempts_by_ip": {
-      "192.168.1.50": 2
-    },
-    "suspicious_ips": {
-      "192.168.1.50": "NORMAL"
-    },
-    "brute_force_alerts": {}
-  }
-}
-```
+**Classification des adresses IP**
 
-## Detection Logic
-
-### IP Risk Classification
-
-| Failed Attempts | Risk Level |
+| Nombre d'échecs | Niveau     |
 | --------------- | ---------- |
-| 1–3             | NORMAL     |
-| 4–5             | WARNING    |
-| 6+              | SUSPICIOUS |
+| 1 à 3           | NORMAL     |
+| 4 à 5           | WARNING    |
+| 6 ou plus       | SUSPICIOUS |
 
-### Brute-Force Detection
+**Détection de force brute**
 
-The tool identifies potential brute-force activity when at least five failed authentication attempts from the same IP address occur within 60 seconds.
+Une alerte est générée lorsqu'au moins 5 tentatives de connexion échouées proviennent d'une même adresse IP sur une période de 60 secondes.
 
-## Testing
+Ces seuils sont des règles de détection définies pour ce projet. Ils ne constituent pas, à eux seuls, une preuve d'activité malveillante.
 
-The detection engine was tested using simulated authentication events to validate:
+## Tests réalisés
 
-- Suspicious IP classification.
-- Brute-force detection within a defined time window.
-- Successful authentication scenarios without failed attempts.
-- Failed login rate calculation when no failures are recorded.
+Plusieurs scénarios ont été testés avec des événements simulés :
 
-## Future Improvements
+- Plusieurs tentatives de connexion échouées provenant d'une même adresse IP.
+- Des connexions réussies sans échec d'authentification.
+- Des événements permettant de vérifier les statistiques et les classifications.
 
-- Support for additional Linux log formats.
-- Configurable detection thresholds.
-- Advanced detection rules.
-- Command-line arguments.
-- Automated testing with pytest.
-- Enhanced security reporting.
+## Améliorations envisagées
 
-## Author
-
-Cybersecurity & Systems student interested in Security Operations, Incident Response, Systems Administration, and Network Security.
+- Prise en charge de formats de logs supplémentaires.
+- Ajout de nouvelles règles de détection.
+- Amélioration des rapports d'analyse.
+- Mise en place de tests automatisés.
+- Ajout d'une interface de consultation des résultats.
